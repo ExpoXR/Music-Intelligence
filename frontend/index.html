@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en" data-expo-product="expoxr" data-expo-profile="workspace" data-theme="dark" data-expo-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      try {
+        const theme = localStorage.getItem("mi_theme") === "light" ? "light" : "dark";
+        localStorage.setItem("mi_theme", theme);
+        document.documentElement.dataset.theme = theme;
+        document.documentElement.dataset.expoTheme = theme;
+      } catch { /* dark remains active when storage is unavailable */ }
+    </script>
+    <title>Music Intelligence</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

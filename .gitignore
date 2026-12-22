@@ -1,0 +1,45 @@
+# Secrets & runtime data
+.env
+.env.*
+!.env.example
+*.env
+.envrc
+.direnv/
+app-data/
+music/
+compose.music.yml
+*.pem
+*.key
+*.p12
+*.pfx
+*.bak
+*.backup
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite*
+.coverage
+.coverage.*
+coverage/
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Node / frontend
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
+.continue/

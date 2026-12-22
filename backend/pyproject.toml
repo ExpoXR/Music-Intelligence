@@ -1,0 +1,25 @@
+[project]
+name = "music-intelligence-backend"
+version = "0.1.0"
+description = "AI-powered music metadata management - backend"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi==0.115.6",
+    "uvicorn[standard]==0.34.0",
+    "pydantic==2.10.4",
+    "pydantic-settings==2.7.1",
+    "sqlalchemy==2.0.36",
+    "bcrypt==4.2.1",
+    "python-multipart==0.0.20",
+    "mutagen==1.47.0",
+    "httpx==0.28.1",
+]
+
+[dependency-groups]
+dev = [
+    "pytest==8.3.4",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

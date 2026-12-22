@@ -1,0 +1,69 @@
+# TrueNAS SCALE Custom App compose. All host paths come from .env (plan §25).
+# No privileged containers, no docker socket, library mounted read-only.
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    environment:
+      APP_DATA_PATH: /data
+      MUSIC_LIBRARY_PATH: /music
+      ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      APP_CONTACT: ${APP_CONTACT:-self-hosted}
+      ACOUSTID_API_KEY: ${ACOUSTID_API_KEY:-}
+      AI_MODE: ${AI_MODE:-local_only}
+      AI_CLOUD_ENABLED: ${AI_CLOUD_ENABLED:-false}
+      METADATA_WRITE_ENABLED: ${METADATA_WRITE_ENABLED:-false}
+      WRITER_URL: http://writer:8001
+      WRITER_TOKEN: ${WRITER_TOKEN:-}
+    volumes:
+      - ${APP_DATA_PATH}:/data
+      - ${MUSIC_LIBRARY_PATH}:/music:ro   # read-only until write worker is explicitly enabled (plan §19)
+    user: "${PUID:-1000}:${PGID:-1000}"
+    networks:
+      - default
+      - ai-stack
+      - writer-net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+    ports:
+      - "${APP_PORT:-8080}:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  writer:
+    profiles: [writer]
+    build:
+      context: .
+      dockerfile: docker/backend.Dockerfile
+    command: ["uv", "run", "--no-cache", "--no-dev", "uvicorn", "app.writer:app", "--host", "0.0.0.0", "--port", "8001"]
+    environment:
+      APP_DATA_PATH: /tmp/writer-data
+      MUSIC_LIBRARY_PATH: /music
+      WRITER_TOKEN: ${WRITER_TOKEN:-}
+      QUARANTINE_PATH: /quarantine
+    volumes:
+      - ${MUSIC_LIBRARY_PATH}:/music
+      - ${APP_DATA_PATH}/quarantine:/quarantine
+    user: "${WRITER_UID:-1000}:${WRITER_GID:-1000}"
+    networks:
+      - writer-net
+    restart: unless-stopped
+
+networks:
+  writer-net:
+    internal: true
+  ai-stack:
+    external: true
